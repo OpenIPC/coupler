@@ -76,6 +76,9 @@ case $SOC in
   *"gk7205v500"*)
     ENV=ENV_gk7205v200
     ;;
+  *"gm8136"*)
+    ENV=ENV_gm8136
+    ;;
   *"nt9856"*)
     ENV=ENV_nt98562
     ;;
@@ -526,6 +529,42 @@ stdout=serial
 stderr=serial
 verify=n
 
+EOF
+)
+
+ENV_gm8136=$(cat <<-EOF
+baudrate=115200
+bootargs=mem=\${totalmem} gmmem=\${osmem} console=ttyS0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs init=/init mtdparts=nor-flash:192k(boot),64k(env),64k(pad),2048k(kernel),5120k(rootfs),-(rootfs_data)
+bootcmd=sf probe 0; sf lock 0; setenv bootcmd 'setenv setargs setenv bootargs \${bootargs}; run setargs; sf probe 0; sf read 0x2000000 ${KERNEL_A} 0x200000; bootm 0x2000000';sa;re
+bootdelay=1
+cmd1=mem=\${totalmem} gmmem=\${osmem} console=ttyS0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs init=/init mtdparts=nor-flash:192k(boot),64k(env),64k(pad),2048k(kernel),5120k(rootfs),-(rootfs_data)
+cmd2=mem=\${totalmem} gmmem=\${osmem} console=ttyS0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs init=/init mtdparts=nor-flash:192k(boot),64k(env),64k(pad),2048k(kernel),5120k(rootfs),-(rootfs_data)
+da=tftp 0x2000000 u-boot.bin.img;flwrite
+dc=tftp 0x2000000 custom-x.cramfs.img;flwrite
+dd=mw.b 0x2000000 ff 1000000;tftp 0x2000000 mtd-x.jffs2.img;flwrite
+dr=tftp 0x2000000 romfs-x.cramfs.img;flwrite
+du=tftp 0x2000000 user-x.cramfs.img;flwrite
+dw=tftp 0x2000000 web-x.cramfs.img;flwrite
+ethact=eth0
+ethaddr=00:00:23:34:45:66
+gatewayip=192.168.1.1
+ipaddr=192.168.1.10
+netmask=255.255.0.0
+serverip=192.168.1.254
+stderr=serial
+stdin=serial
+stdout=serial
+tk=tftp 0x2000000 uImage; run setargs;bootm 0x2000000
+ua=mw.b 0x2000000 ff 1000000;tftp 0x2000000 upall_verify.img;flwrite
+up=tftp 0x2000000 update.img;flwrite
+osmem=${OSMEM}
+totalmem=${TOTALMEM}
+soc=${SOC}
+${SENSOR}
+${WLANDEV}
+hardware=${HARDWARE}
+devid=${DEVID}
+manufacturer=Xiongmai
 EOF
 )
 
