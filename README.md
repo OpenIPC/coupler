@@ -6,6 +6,7 @@
 [![Tiandy to OpenIPC](https://github.com/OpenIPC/coupler/actions/workflows/tiandy.yml/badge.svg)](https://github.com/OpenIPC/coupler/releases/tag/tiandy)
 [![Anjoy to OpenIPC](https://github.com/OpenIPC/coupler/actions/workflows/anjoy.yml/badge.svg)](https://github.com/OpenIPC/coupler/releases/tag/anjoy)
 [![Zenointel to OpenIPC](https://github.com/OpenIPC/coupler/actions/workflows/zenointel.yml/badge.svg)](https://github.com/OpenIPC/coupler/releases/tag/zenointel)
+[![SMTSEC to OpenIPC](https://github.com/OpenIPC/coupler/actions/workflows/smtsec.yml/badge.svg)](https://github.com/OpenIPC/coupler/releases/tag/smtsec)
 ![GitHub repo size](https://img.shields.io/github/repo-size/OpenIPC/coupler)
 ![GitHub issues](https://img.shields.io/github/issues/OpenIPC/coupler)
 ![GitHub pull requests](https://img.shields.io/github/issues-pr/OpenIPC/coupler)
@@ -25,6 +26,7 @@ Releases contain automatically generated firmware files for transition from stoc
 * [Zenointel](#zenointel) → [Zenointel](https://github.com/OpenIPC/coupler/releases/tag/zenointel)
 * [CamHi/HiChip/Xin](#camhihichipxin) → [CamHi/HiChip/Xin](https://github.com/OpenIPC/coupler/releases/tag/camhi)
 * [Rostelecom/Uniview (VideoComfort)](#rostelecomuniview-videocomfort) → [Rostelecom/Uniview](https://github.com/OpenIPC/coupler/releases/tag/rostelecom)
+* [SMTSEC](#smtsec) → [SMTSEC](https://github.com/OpenIPC/coupler/releases/tag/smtsec)
 
 # XiongMai
 
@@ -282,6 +284,15 @@ from the OpenIPC `hi3516ev300-nand` build).
 > fails you will need a [UART TFTP recovery](https://github.com/OpenIPC/wiki/blob/master/en/installation.md).
 
 -----
+
+# SMTSEC
+
+Transition firmware for SMTSEC (Shenzhen Shimaite) camera modules is on the
+[SMTSEC release page](https://github.com/OpenIPC/coupler/releases/tag/smtsec).
+
+## WARNING! A full manual flash backup is mandatory before flashing. Revert is not possible.
+
+Supported: **SIP-K662C6S** (Hi3516CV610 + Sony IMX662, 16 MB NOR, 128 MB DDR3).
 
 # Support
 
