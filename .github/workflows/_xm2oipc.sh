@@ -67,6 +67,18 @@ case $SOC in
     ENV_E="0x50000"
     ENV=ENV_hi3536dv100
     ;;
+  *"hi3520dv200"*)
+    # XM DVR boot area: mini-boot + LZMA U-Boot to 0x20000, then the
+    # validated env the vendor U-Boot 2010.06-svn1041 reads (ENV_SIZE
+    # 0xfffc, i.e. mkenvimage -s 0x10000). Hence ENV_A=0x20000 and the
+    # kernel on the stock romfs slot at 0x30000, unlike the 0x50000
+    # OpenIPC U-Boot layout this SoC's -split package was cut for.
+    ENV_A="0x20000"
+    ENV_E="0x30000"
+    KERNEL_A="0x30000"
+    ENVSIZE="0x10000"
+    ENV=ENV_hi3520dv200
+    ;;
   *"gk7205v"* | *"gk7201v"* | *"gk7206"*)
     ENV=ENV_gk7205v200
     ;;
@@ -695,6 +707,49 @@ verify=n
 
 EOF
 )
+
+ENV_hi3520dv200=$(cat <<-EOF
+bootdelay=1
+baudrate=115200
+ethaddr=00:00:23:34:45:66
+ipaddr=192.168.1.10
+serverip=192.168.1.254
+netmask=255.255.0.0
+gatewayip=192.168.1.1
+bootfile="uImage"
+da=mw.b 0x82000000 ff 1000000;tftp 0x82000000 u-boot.bin.img;sf probe 0;flwrite
+de=mw.b 0x82000000 ff 1000000;tftp 0x82000000 u-boot.env.bin.img;sf probe 0;flwrite
+dl=mw.b 0x82000000 ff 1000000;tftp 0x82000000 logo-x.cramfs.img;sf probe 0;flwrite
+dr=mw.b 0x82000000 ff 1000000;tftp 0x82000000 romfs-x.cramfs.img;sf probe 0;flwrite
+du=mw.b 0x82000000 ff 1000000;tftp 0x82000000 user-x.cramfs.img;sf probe 0;flwrite
+dc=mw.b 0x82000000 ff 1000000;tftp 0x82000000 custom-x.cramfs.img;sf probe 0;flwrite
+dw=mw.b 0x82000000 ff 1000000;tftp 0x82000000 web-x.cramfs.img;sf probe 0;flwrite
+up=mw.b 0x82000000 ff 1000000;tftp 0x82000000 update.img;sf probe 0;flwrite
+tk=mw.b 0x82000000 ff 1000000;tftp 0x82000000 zImage.img; bootm 0x82000000
+dd=mw.b 0x82000000 ff 1000000;tftp 0x82000000 mtd-x.jffs2.img;sf probe 0;flwrite
+uk=mw.b 0x82000000 ff 1000000;tftp 0x82000000 uImage.\${soc} && sf probe 0;sf erase ${KERNEL_A} 0x200000; sf write 0x82000000 ${KERNEL_A} \${filesize}
+ur=mw.b 0x82000000 ff 1000000;tftp 0x82000000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} 0x500000; sf write 0x82000000 ${ROOTFS_A} \${filesize}
+bootargs=mem=\${osmem} console=ttyAMA0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs init=/init mtdparts=hi_sfc:128k(u-boot),64k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data)
+bootcmd=sf probe 0; sf read 0x82000000 ${KERNEL_A} 0x200000; bootm 0x82000000
+osmem=${OSMEM}
+totalmem=${TOTALMEM}
+soc=${SOC}
+${SENSOR}
+${WLANDEV}
+hardware=${HARDWARE}
+devid=${DEVID}
+manufacturer=Xiongmai
+stdin=serial
+stdout=serial
+stderr=serial
+verify=n
+
+EOF
+)
+# The vendor U-Boot 2010.06-svn1041 of this SoC has no 'sa'/'re' command
+# aliases, so the self-rewrite bootcmd other XM SoCs use would stall the
+# autoboot; the burned env image already carries a valid CRC for its
+# ENV_SIZE 0xfffc format, so a direct bootcmd boots without any saveenv.
 
 echo -ne ${!ENV} | mkenvimage -s ${ENVSIZE:-0x10000} -o ${WORKDIR}/u-boot.env - &&
   mkimage -A arm -O linux -T kernel -n "uboot_env" -a ${ENV_A} -e ${ENV_E} -d ${WORKDIR}/u-boot.env ${WORKDIR}/u-boot.env.img

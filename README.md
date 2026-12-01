@@ -113,6 +113,10 @@ Many firmwares in the list below are compatible with multiple different image se
 * [00000197](https://github.com/OpenIPC/coupler/releases/download/xiongmai/00000197_OpenIPC_NBD8008R-U.bin)
 * [00000202](https://github.com/OpenIPC/coupler/releases/download/xiongmai/00000202_OpenIPC_NBD8008R-PL.bin)
 
+### Hi3520DV200
+**WARNING!** Provides linux rootfs ! Manual Rollback only !
+* [00031131](https://github.com/OpenIPC/coupler/releases/download/xiongmai/00031131_OpenIPC_NBD6804T-F.bin)
+
 ## Flashing
 Use vendor-specific software (e.g. XiongMai DeviceManager), [IPCam_DMS](https://team.openipc.org/ipcam_dms/IPCam_DMS_20201121_EN.zip), or the camera's built-in web server (n.b. not all vendor firmwares support browser based updates) to install the OpenIPC coupler firmware binary.
 
