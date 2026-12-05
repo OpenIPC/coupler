@@ -112,6 +112,7 @@ Many firmwares in the list below are compatible with multiple different image se
 **WARNING!** Provides linux rootfs ! Manual Rollback only !
 * [00000197](https://github.com/OpenIPC/coupler/releases/download/xiongmai/00000197_OpenIPC_NBD8008R-U.bin)
 * [00000202](https://github.com/OpenIPC/coupler/releases/download/xiongmai/00000202_OpenIPC_NBD8008R-PL.bin)
+* [00000203](https://github.com/OpenIPC/coupler/releases/download/xiongmai/00000203_OpenIPC_NBD8004R-PL.bin)
 
 ### Hi3520DV200
 **WARNING!** Provides linux rootfs ! Manual Rollback only !
