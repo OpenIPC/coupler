@@ -73,11 +73,31 @@ case $SOC in
     # 0xfffc, i.e. mkenvimage -s 0x10000). Hence ENV_A=0x20000 and the
     # kernel on the stock romfs slot at 0x30000, unlike the 0x50000
     # OpenIPC U-Boot layout this SoC's -split package was cut for.
-    ENV_A="0x20000"
-    ENV_E="0x30000"
-    KERNEL_A="0x30000"
-    ENVSIZE="0x10000"
+    if [ "$DEVID" = "00000117" ]; then
+        # MBD6304T (U-Boot 2010.06-svn342): the older 512K boot area,
+        # 256K U-Boot + 256K env as on the other 512K-boot XM boards,
+        # with the stock romfs (kernel) slot at 0x80000.
+        ENV_A="0x40000"
+        ENV_E="0x80000"
+        KERNEL_A="0x80000"
+        ENVSIZE="0x40000"
+    else
+        ENV_A="0x20000"
+        ENV_E="0x30000"
+        KERNEL_A="0x30000"
+        ENVSIZE="0x10000"
+    fi
     ENV=ENV_hi3520dv200
+    ;;
+  *"hi3520dv300"*)
+    # XM DVR boot area: mini-boot + LZMA U-Boot 2010.06 (Hi3521A) to
+    # 0x40000, its env at 0x40000 (0x10000 bytes, read and saved whole by
+    # the vendor sf env code), and the kernel on the stock romfs slot at
+    # 0x50000, which is the default KERNEL_A.
+    ENV_A="0x40000"
+    ENV_E="0x50000"
+    ENVSIZE="0x10000"
+    ENV=ENV_hi3520dv300
     ;;
   *"gk7205v"* | *"gk7201v"* | *"gk7206"*)
     ENV=ENV_gk7205v200
@@ -90,6 +110,18 @@ case $SOC in
     ;;
   *"gm8136"*)
     ENV=ENV_gm8136
+    ;;
+  *"nt9832"*)
+    # XM NA51068 DVR/NVR, 16 MiB NOR: loader 0x0, the board's device tree
+    # 0x10000 (copy 0x30000), U-Boot 2016.07 0x50000, its env 0xA0000
+    # (0x10000 bytes), the kernel on the stock romfs slot at 0xB0000. The
+    # uImage is over 2 MiB, so its slot is 3 MiB.
+    ENV_A="0xa0000"
+    ENV_E="0xb0000"
+    KERNEL_A="0xb0000"
+    KERNEL_E="0x3b0000"
+    ENVSIZE="0x10000"
+    ENV=ENV_nt9832x
     ;;
   *"nt9856"*)
     ENV=ENV_nt98562
@@ -728,9 +760,10 @@ up=mw.b 0x82000000 ff 1000000;tftp 0x82000000 update.img;sf probe 0;flwrite
 tk=mw.b 0x82000000 ff 1000000;tftp 0x82000000 zImage.img; bootm 0x82000000
 dd=mw.b 0x82000000 ff 1000000;tftp 0x82000000 mtd-x.jffs2.img;sf probe 0;flwrite
 uk=mw.b 0x82000000 ff 1000000;tftp 0x82000000 uImage.\${soc} && sf probe 0;sf erase ${KERNEL_A} 0x200000; sf write 0x82000000 ${KERNEL_A} \${filesize}
-ur=mw.b 0x82000000 ff 1000000;tftp 0x82000000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} 0x500000; sf write 0x82000000 ${ROOTFS_A} \${filesize}
-bootargs=mem=\${osmem} console=ttyAMA0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs init=/init mtdparts=hi_sfc:128k(u-boot),64k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data)
-bootcmd=sf probe 0; sf read 0x82000000 ${KERNEL_A} 0x200000; bootm 0x82000000
+ur=mw.b 0x82000000 ff 1000000;tftp 0x82000000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} $(printf 0x%x $(( ROOTFS_E - ROOTFS_A ))); sf write 0x82000000 ${ROOTFS_A} \${filesize}
+commonargs=console=ttyAMA0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs init=/init mtdparts=hi_sfc:$(( ENV_A / 1024 ))k(u-boot),$(( ENVSIZE / 1024 ))k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data)
+setargs=setenv bootargs mem=\${osmem} \${commonargs}
+bootcmd=run setargs; sf probe 0; sf read 0x82000000 ${KERNEL_A} 0x200000; bootm 0x82000000
 osmem=${OSMEM}
 totalmem=${TOTALMEM}
 soc=${SOC}
@@ -750,6 +783,106 @@ EOF
 # aliases, so the self-rewrite bootcmd other XM SoCs use would stall the
 # autoboot; the burned env image already carries a valid CRC for its
 # ENV_SIZE 0xfffc format, so a direct bootcmd boots without any saveenv.
+# bootargs is built on every boot by 'run setargs': this U-Boot hands a stored
+# bootargs to the kernel as is, so mem=\${osmem} in it reached the kernel
+# unexpanded, while its parser does expand \${osmem} in a command it runs.
+
+ENV_hi3520dv300=$(cat <<-EOF
+bootdelay=1
+baudrate=115200
+ethaddr=00:00:23:34:45:66
+ipaddr=192.168.1.10
+serverip=192.168.1.254
+netmask=255.255.0.0
+gatewayip=192.168.1.1
+bootfile="uImage"
+da=mw.b 0x82000000 ff 1000000;tftp 0x82000000 u-boot.bin.img;sf probe 0;flwrite
+de=mw.b 0x82000000 ff 1000000;tftp 0x82000000 u-boot.env.bin.img;sf probe 0;flwrite
+dl=mw.b 0x82000000 ff 1000000;tftp 0x82000000 logo-x.cramfs.img;sf probe 0;flwrite
+dr=mw.b 0x82000000 ff 1000000;tftp 0x82000000 romfs-x.cramfs.img;sf probe 0;flwrite
+du=mw.b 0x82000000 ff 1000000;tftp 0x82000000 user-x.cramfs.img;sf probe 0;flwrite
+dc=mw.b 0x82000000 ff 1000000;tftp 0x82000000 custom-x.cramfs.img;sf probe 0;flwrite
+dw=mw.b 0x82000000 ff 1000000;tftp 0x82000000 web-x.cramfs.img;sf probe 0;flwrite
+up=mw.b 0x82000000 ff 1000000;tftp 0x82000000 update.img;sf probe 0;flwrite
+tk=mw.b 0x82000000 ff 1000000;tftp 0x82000000 zImage.img; bootm 0x82000000
+dd=mw.b 0x82000000 ff 1000000;tftp 0x82000000 mtd-x.jffs2.img;sf probe 0;flwrite
+uk=mw.b 0x82000000 ff 1000000;tftp 0x82000000 uImage.\${soc} && sf probe 0;sf erase ${KERNEL_A} 0x200000; sf write 0x82000000 ${KERNEL_A} \${filesize}
+ur=mw.b 0x82000000 ff 1000000;tftp 0x82000000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} $(printf 0x%x $(( ROOTFS_E - ROOTFS_A ))); sf write 0x82000000 ${ROOTFS_A} \${filesize}
+commonargs=console=ttyAMA0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs init=/init mtdparts=hi_sfc:256k(boot),64k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data)
+setargs=setenv bootargs mem=\${osmem} \${commonargs}
+bootcmd=run setargs; sf probe 0; sf read 0x82000000 ${KERNEL_A} 0x200000; bootm 0x82000000
+osmem=${OSMEM}
+totalmem=${TOTALMEM}
+soc=${SOC}
+${SENSOR}
+${WLANDEV}
+hardware=${HARDWARE}
+devid=${DEVID}
+manufacturer=Xiongmai
+stdin=serial
+stdout=serial
+stderr=serial
+verify=n
+
+EOF
+)
+# As on hi3520dv200, a direct bootcmd: the burned env image carries a valid
+# CRC for the vendor U-Boot's 0x10000 env, so it boots without a saveenv.
+# bootargs is built on every boot by 'run setargs' from osmem, which OpenIPC
+# changes with fw_setenv, as on hi3520dv200.
+
+ENV_nt9832x=$(cat <<-EOF
+arch=arm
+baudrate=115200
+board=nvt-na51068
+board_name=nvt-na51068
+bootdelay=1
+cpu=armv7
+ethaddr=00:00:23:34:45:66
+eth1addr=00:00:23:34:45:77
+ethprime=eth0
+fdt_high=0xffffffff
+gatewayip=192.168.1.1
+hostname=oaalnx
+ipaddr=192.168.1.10
+netmask=255.255.255.0
+serverip=192.168.1.254
+ld=eth_init;mw.b 0x02000000 ff 100000;tftpboot 0x02000000 loader.bin.img;flwrite
+df=eth_init;mw.b 0x02000000 ff 100000;tftpboot 0x02000000 fdt.bin.img;flwrite
+da=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 u-boot.bin.img;sf probe 0;flwrite
+de=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 u-boot.env.img;sf probe 0;flwrite
+dl=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 logo-x.cramfs.img;sf probe 0;flwrite
+dr=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 romfs-x.cramfs.img;sf probe 0;flwrite
+du=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 user-x.cramfs.img;sf probe 0;flwrite
+dc=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 custom-x.cramfs.img;sf probe 0;flwrite
+dw=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 web-x.cramfs.img;sf probe 0;flwrite
+dd=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 mtd-x.jffs2.img;sf probe 0;flwrite
+up=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 update.img;sf probe 0;flwrite
+ua=eth_init;mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 upall_verify.img;sf probe 0;flwrite
+uk=eth_init;mw.b 0x03000000 ff 0x1000000;tftpboot 0x03000000 uImage.\${soc} && sf probe 0;sf erase ${KERNEL_A} 0x300000; sf write 0x03000000 ${KERNEL_A} \${filesize}
+ur=eth_init;mw.b 0x03000000 ff 0x1000000;tftpboot 0x03000000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} 0x900000; sf write 0x03000000 ${ROOTFS_A} \${filesize}
+commonargs=earlyprintk console=ttyS0,115200 panic=20 nprofile_irq_duration=on root=/dev/mtdblock5 rootfstype=squashfs init=/init mtdparts=spi_nor.0:64k(loader),256k(fdt),320k(boot),64k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data)
+setargs=setenv bootargs mem=\${osmem} \${commonargs}
+bootcmd=run setargs; sf probe 0; sf read 0x02000000 0x10000 0x20000; sf read 0x03000000 ${KERNEL_A} 0x300000; bootm 0x03000000 - 0x02000000
+osmem=${OSMEM}
+totalmem=${TOTALMEM}
+soc=${SOC}
+${SENSOR}
+${WLANDEV}
+hardware=${HARDWARE}
+devid=${DEVID}
+manufacturer=Xiongmai
+stderr=ns16550_serial
+stdin=ns16550_serial
+stdout=ns16550_serial
+vendor=novatek
+
+EOF
+)
+# The vendor U-Boot's bootm gives Linux the board's own device tree from its
+# fdt partition (fdt_high: used in place), with the first \${osmem} of DDR
+# and the rest for /hdal-memory/media. bootargs is built by 'run setargs'
+# on every boot from osmem, which OpenIPC changes with fw_setenv.
 
 echo -ne ${!ENV} | mkenvimage -s ${ENVSIZE:-0x10000} -o ${WORKDIR}/u-boot.env - &&
   mkimage -A arm -O linux -T kernel -n "uboot_env" -a ${ENV_A} -e ${ENV_E} -d ${WORKDIR}/u-boot.env ${WORKDIR}/u-boot.env.img
