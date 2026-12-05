@@ -47,6 +47,7 @@ jobs:
             hi3536cv100 \
             hi3536dv100 \
             hi3520dv200 \
+            hi3520dv300 \
             gk7201v200 \
             gk7205v200 \
             gk7205v300 \
@@ -56,6 +57,7 @@ jobs:
             gm8136 \
             xm530 \
             xm510 \
+            nt98321 \
             nt98562 \
             nt98566; do
             wget -q https://github.com/OpenIPC/firmware/releases/download/latest/openipc.$soc-nor-lite.tgz ||
@@ -117,11 +119,20 @@ jobs:
             SOC="hi3536cv100" TOTALMEM="512M" HARDWARE="NBD8008R-U" DEVID="00000197" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
             SOC="hi3536dv100" TOTALMEM="256M" HARDWARE="NBD8008R-PL" DEVID="00000202" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
 
-            # 4ch XM DVR, split-only NOR package (OpenIPC/firmware#2666):
-            # mem=32M is what the vendor env ships; env at 0x20000 and the
-            # kernel on the stock 0x30000 romfs slot are the reason this
-            # SoC needs its own ENV case in _xm2oipc.sh.
-            SOC="hi3520dv200" TOTALMEM="64M" HARDWARE="NBD6804T-F" DEVID="00031131" FLASH_SIZE="0x800000" COMPAT="1" $RUN
+            # 4ch XM DVRs, split-only NOR package (OpenIPC/firmware#2666).
+            # NBD6804T-F: vendor env mem=32M, env at 0x20000, kernel on the
+            # stock 0x30000 romfs slot.
+            # MBD6304T: vendor env mem=132M, 512K boot area, env at 0x40000,
+            # kernel on the stock 0x80000 romfs slot (DEVID branch in
+            # _xm2oipc.sh).
+            # NBD6804T-F: the split package (9 MiB) no longer fits its 8 MiB flash.
+            # SOC="hi3520dv200" TOTALMEM="64M" HARDWARE="NBD6804T-F" DEVID="00031131" FLASH_SIZE="0x800000" COMPAT="1" $RUN
+            SOC="hi3520dv200" OSMEM="132M" TOTALMEM="256M" HARDWARE="MBD6304T" DEVID="00000117" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
+
+            # 4ch XM DVR AHB7004T-MH-V2, split-only NOR package: vendor
+            # U-Boot env at 0x40000, kernel on the stock 0x50000 romfs slot;
+            # mem=80M is what the vendor env ships.
+            SOC="hi3520dv300" OSMEM="80M" TOTALMEM="256M" HARDWARE="AHB7004T-MHV2" DEVID="00000142" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
 
             # FPV release
             # SOC="gk7205v200" TOTALMEM="64M" OSMEM="40M" RELEASE=fpv HARDWARE="IPC_GK7205V200_50H20AI_S38" DEVID="000659A7" FLASH_SIZE="0x800000" $RUN
@@ -178,6 +189,11 @@ jobs:
 
             SOC="xm510" TOTALMEM="32M" HARDWARE="50X10_32M" DEVID="00023650" FLASH_SIZE="0x800000" COMPAT="2" $RUN
             SOC="xm510" TOTALMEM="32M" HARDWARE="53X13_32M" DEVID="00023651" FLASH_SIZE="0x800000" COMPAT="2" $RUN
+
+            # 8ch XM NVR on NT98321 (NA51068), split-only NOR package: env at
+            # 0xA0000, kernel on the stock 0xB0000 romfs slot; osmem is the
+            # vendor env's, the board has 512 MiB.
+            SOC="nt98321" OSMEM="0x8200000" TOTALMEM="512M" HARDWARE="AHB8008R-LME-NVT" DEVID="00000228" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
 
             SOC="nt98562" SENSOR="sc401ai" TOTALMEM="64M" HARDWARE="IPC_NT98562_80N40_S38" DEVID="000629G3" FLASH_SIZE="0x800000" $RUN
             SOC="nt98566" SENSOR="sc501ai" TOTALMEM="128M" HARDWARE="IPC_NT98566_80N50_S38" DEVID="000639H4" FLASH_SIZE="0x800000" $RUN
