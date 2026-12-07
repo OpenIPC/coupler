@@ -31,6 +31,7 @@ jobs:
       - name: Fetch OpenIPC release
         run: |
           mkdir -p "$DLDIR" ; cd "$_"
+          wget -q --content-disposition "https://openipc.org/cameras/vendors/fullhan/socs/fh8856v200/download_full_image?flash_size=8&flash_type=nor&fw_release=lite&layout=8"
           wget -q --content-disposition "https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv608/download_full_image?flash_size=8&flash_type=nor&fw_release=lite&layout=8"
           wget -q --content-disposition "https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-ddr2-64m/download_full_image?flash_size=8&flash_type=nor&fw_release=lite&layout=8"
           wget -q --content-disposition "https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-ddr3-128m/download_full_image?flash_size=8&flash_type=nor&fw_release=lite&layout=8"
@@ -46,6 +47,12 @@ jobs:
           # the updater rejects a ROM unless they match the running firmware.
           # hi3516cv610 boot images are per DDR topology, so pick by the vendor
           # U-Boot: P21H is DDR2 64M, P22H is DDR3 128M.
+
+          $RUN --soc hi3516cv610 --product P4B \
+               --uboot-size 0x50000 --kernel-size 0x280000 --appfs-size 0x440000 \
+               "${DLDIR}/openipc-fh8856v200-nor-lite-8mb.bin" \
+               P4B-openipc.rom
+  
           $RUN --soc hi3516cv610 --product P21H \
                --uboot-size 0x30000 --kernel-size 0x280000 --appfs-size 0x4e0000 \
                "${DLDIR}/openipc-hi3516cv610-ddr2-64m-nor-lite-8mb.bin" \
