@@ -64,6 +64,7 @@ jobs:
               echo "openipc.$soc-nor-lite.tgz is not published"
             wget -q https://github.com/OpenIPC/firmware/releases/download/latest/openipc.$soc-nor-lite-split.tgz || true
           done
+          wget -q -O openipc.gk7201v300-nor-xm-g2-wr-v-split.tgz https://github.com/OpenIPC/builder/releases/download/latest/gk7201v300_lite_xm-g2-wr-v-nor.tgz || rm -f openipc.gk7201v300-nor-xm-g2-wr-v-split.tgz
           # wget -q https://github.com/OpenIPC/firmware/releases/download/latest/openipc.gk7205v200-nor-fpv.tgz
       - name: Create firmwares
         run: |
@@ -200,6 +201,8 @@ jobs:
             SOC="nt98562" SENSOR="sc401ai" TOTALMEM="64M" HARDWARE="IPC_NT98562_80N40_S38" DEVID="000629G3" FLASH_SIZE="0x800000" $RUN
             SOC="nt98566" SENSOR="sc501ai" TOTALMEM="128M" HARDWARE="IPC_NT98566_80N50_S38" DEVID="000639H4" FLASH_SIZE="0x800000" $RUN
             SOC="nt98566" SENSOR="sc501ai" TOTALMEM="128M" HARDWARE="IPC_NT98566_85N80_S38" DEVID="000639I2" FLASH_SIZE="0x800000" $RUN
+
+            SOC="gk7201v300" RELEASE="xm-g2-wr-v" TOTALMEM="64M" HARDWARE="IPC_GK7201V300_G2-WR-V_S38" DEVID="000949U5" FLASH_SIZE="0x800000" $RUN
 
         continue-on-error: true
       - name: Upload binaries to release
