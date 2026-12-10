@@ -36,14 +36,21 @@ factory MAC from `sp` on its first start, before UBI takes those blocks.
 usage: _reolink2oipc.py <out.pak> <u-boot-nt98566-reolink-db-566128m5mp-p.bin> <rootfs.ubi>
 """
 import struct, sys, zlib
-MAGIC, TYPE, SLOTS = b'#Yr2', 0x4102, 13
+MAGIC, TYPE, SLOTS = b'#Yr2', 0x3602, 13
 SEC, MTD, DATA = 64, 76, 0x728
 PEB = 0x20000
-# slot: (name, flash offset, partition size) in the stock layout
-PARTS = {1: ('fdt', 0x40000, 0x40000), 2: ('fdt.restore', 0x80000, 0x40000),
-         3: ('uboot', 0xc0000, 0x180000), 5: ('kernel', 0x280000, 0x480000),
+# The header's type word carries the board, 0x36 for this one. The partition
+# table is the one in Reolink's own package for it: every entry on the
+# whole-flash device, mtd12. A package with another board's type, or with
+# per-partition devices, is stored in download and then never applied.
+# slot: (name, flash offset, partition size)
+PARTS = {0: ('loader', 0x0, 0x40000), 1: ('fdt', 0x40000, 0x40000),
+         2: ('fdt.restore', 0x80000, 0x40000), 3: ('uboot', 0xc0000, 0x180000),
+         4: ('uenv', 0x240000, 0x40000), 5: ('kernel', 0x280000, 0x480000),
          6: ('rootfs', 0x700000, 0x2000000), 7: ('app', 0x2700000, 0x1500000),
-         8: ('para', 0x3c00000, 0x800000)}
+         8: ('para', 0x3c00000, 0x800000), 9: ('sp', 0x4400000, 0x80000),
+         10: ('ep', 0x4480000, 0x80000), 11: ('ptzmcu', 0xffffffff, 0x20000),
+         12: ('NOUSE', 0xffffffff, 0)}
 DOWNLOAD = 0x3b00000
 UBI = 0x300000
 TEXT_BASE = 0x3900000
@@ -104,17 +111,15 @@ def build(data):
     mtd = bytearray(SLOTS * MTD)
     payload = b''
     for slot in range(SLOTS):
-        if slot not in data:
-            # An empty slot points at the end of the data so far, as in Reolink's files
-            struct.pack_into('<II', table, slot * SEC + 56, DATA + len(payload), 0)
-            continue
         name, addr, space = PARTS[slot]
+        struct.pack_into('<32sI32sII', mtd, slot * MTD, name.encode(), addr,
+                         b'/dev/mtd12', addr, space)
+        if slot not in data:
+            continue
         blob = data[slot]
         assert len(blob) < space
         struct.pack_into('<32s24sII', table, slot * SEC, name.encode(), b'v1.0.0.1',
                          DATA + len(payload), len(blob))
-        struct.pack_into('<32sI32sII', mtd, slot * MTD, name.encode(), addr,
-                         b'/dev/mtd%d' % slot, addr, space)
         payload += blob
     crc = zlib.crc32(payload, 0xffffffff)
     crc = zlib.crc32(struct.pack('<I', 2), crc)
