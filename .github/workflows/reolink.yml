@@ -1,0 +1,67 @@
+name: Reolink to OpenIPC
+
+on:
+  workflow_dispatch:
+
+# One run at a time: a run pushes the release's list to openipc.org after its
+# upload, and an overlapping run could push an older list last.
+concurrency:
+  group: reolink-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: setenv
+        run: |
+          echo "TAG_NAME=reolink" >> $GITHUB_ENV
+          echo "RELEASE_NAME=Reolink" >> $GITHUB_ENV
+          echo "PRERELEASE=true" >> $GITHUB_ENV
+          echo "OUTPUTDIR=$GITHUB_WORKSPACE/.github/workflows/out" >> $GITHUB_ENV
+          echo "DLDIR=$GITHUB_WORKSPACE/.github/workflows/dl" >> $GITHUB_ENV
+      - name: Checkout
+        uses: actions/checkout@v2.3.4
+      - name: Fetch the DB_566128M5MP_P builds
+        run: |
+          mkdir -p "$DLDIR" ; cd "$_"
+          # The boot area for this board: the loader, the tree and U-Boot
+          wget -q "https://github.com/OpenIPC/u-boot/releases/download/novatek/u-boot-nt98566-reolink-db-566128m5mp-p.bin"
+          # The rootfs from the builder profile for this board
+          BLD="https://github.com/OpenIPC/builder/releases/download/latest"
+          wget -q -O nand.tgz "$BLD/nt98566_ultimate_reolink-db-566128m5mp-p-nand.tgz"
+          tar xzf nand.tgz rootfs.ubi.nt98566
+      - name: Create the upgrade package
+        run: |
+          mkdir -p "$OUTPUTDIR"
+          # The stock upgrade page wants the hardware id at the start of the name.
+          python3 "$GITHUB_WORKSPACE/.github/workflows/_reolink2oipc.py" \
+            "$OUTPUTDIR/DB_566128M5MP_P.openipc-coupler.pak" \
+            "$DLDIR/u-boot-nt98566-reolink-db-566128m5mp-p.bin" "$DLDIR/rootfs.ubi.nt98566"
+          # asset, SoC, and the board openipc.org files it under
+          printf 'DB_566128M5MP_P.openipc-coupler.pak\tnt98566\tVideo Doorbell PoE\n' >> "$GITHUB_WORKSPACE/coupler-manifest.tsv"
+      - name: Upload binaries to release
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: ${{ env.OUTPUTDIR }}/*.pak
+          file_glob: true
+          tag: ${{ env.TAG_NAME }}
+          release_name: ${{ env.RELEASE_NAME }}
+          prerelease: ${{ env.PRERELEASE }}
+          overwrite: true
+          body: |
+            OpenIPC transition package for Reolink hardware DB_566128M5MP_P
+            (the Video Doorbell PoE; NT98566 + OS05A10), installed from the stock
+            web UI's firmware upgrade page.
+
+            Instructions: https://github.com/OpenIPC/coupler#reolink
+      - name: Tell openipc.org
+        # Its board catalogue offers the image on the board it is for and
+        # marks that board as supported by OpenIPC (_push_openipc_org.py).
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/workflows/_push_openipc_org.py "$TAG_NAME" coupler-manifest.tsv --source coupler-reolink
