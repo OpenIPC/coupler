@@ -42,6 +42,8 @@ jobs:
           mkdir -p "$DLDIR" ; cd "$_"
           wget -q --content-disposition "https://openipc.org/cameras/vendors/sigmastar/socs/ssc378de/download_full_image?flash_size=8&flash_type=nor&fw_release=lite&layout=8"
           wget -q --content-disposition "https://openipc.org/cameras/vendors/sigmastar/socs/ssc378de/download_full_image?flash_size=16&flash_type=nor&fw_release=ultimate&layout=16"
+          wget -q --content-disposition "https://openipc.org/cameras/vendors/sigmastar/socs/ssc377d/download_full_image?flash_size=16&flash_type=nor&fw_release=lite&layout=16"
+          
 
       - name: Create firmwares
         run: |
@@ -50,6 +52,7 @@ jobs:
 
           #$RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_378DE --rootfs-size 0xcd0000 --rootfs-version MCJ86_V0-A-H5_V3.2.5.6 ${DLDIR}/openipc-ssc378de-nor-lite-8mb.bin
           $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_378DE --rootfs-size 0xcd0000 --rootfs-version MCJ86_V0-A-H5_V3.2.5.6 ${DLDIR}/openipc-ssc378de-nor-ultimate-16mb.bin
+          $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MTJ40D_V0-A_V3.3.1.1_TF ${DLDIR}/openipc-ssc377d-nor-lite-16mb.bin
           # asset, SoC, and the board openipc.org files it under
           printf 'MCJ86_V0-A-H5_V3.2.5.6-openipc.bin\tssc378de\tMC-J86\n' >> "$GITHUB_WORKSPACE/coupler-manifest.tsv"
 
@@ -718,7 +721,7 @@ jobs:
           # $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MCJ31D_V0_V3.4.1.6 ${DLDIR}/firmware_MCJ31D_V0_V3.4.1.6_202505121646.bin
           # $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MCL12D_V0-A-H5_V3.3.2.0 ${DLDIR}/firmware_MCL12D_V0-A-H5_V3.3.2.0_202407221218.bin
           # $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MTJ40D_V0-A-H5_V3.2.4.4_TF ${DLDIR}/firmware_MTJ40D_V0-A-H5_V3.2.4.4_TF_202308041551.bin
-          # $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MTJ40D_V0-A_V3.3.1.1_TF ${DLDIR}/firmware_MTJ40D_V0-A_V3.3.1.1_TF_202404160910.bin
+          
           # $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MTJ40D_V1-A_V3.3.2.0_TF ${DLDIR}/firmware_MTJ40D_V1-A_V3.3.2.0_TF_202407221222.bin
           # $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MYF31D_V0_YT-A_V3.3.3.2_WTD_D75G_V0_MYF31D_V0_MYF30D_V1_MYF30D_V0 ${DLDIR}/firmware_D75G_V0_YT-A_V3.3.3.2_WTD_202503171623.bin
           # $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MYF31D_V1_YT-A_V3.3.3.4_WTD_D75W_V1 ${DLDIR}/firmware_D75W_V1_YT-A_V3.3.3.4_WTD_202504091736.bin
