@@ -108,6 +108,9 @@ Many firmwares in the list below are compatible with multiple different image se
 ### GK7605v100 + SC2239
 * [000669HC](https://github.com/OpenIPC/coupler/releases/download/xiongmai/000669HC_OpenIPC_IPC_GK7605V100_83K50W_S38.bin)
 
+### XM530V200
+* [000807DD](https://github.com/OpenIPC/coupler/releases/download/xiongmai/000807DD_OpenIPC_XM530V200_X6C-WEQ_8M.bin)
+
 ### Hi3536CV100 / Hi3536DV100
 **WARNING!** Provides linux rootfs ! Manual Rollback only !
 * [00000197](https://github.com/OpenIPC/coupler/releases/download/xiongmai/00000197_OpenIPC_NBD8008R-U.bin)
