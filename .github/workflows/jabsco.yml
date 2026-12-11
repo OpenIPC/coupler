@@ -1,0 +1,65 @@
+name: Jabsco to OpenIPC
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: jabsco-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: setenv
+        run: |
+          TAG_NAME="jabsco"
+          RELEASE_NAME="Jabsco"
+          PRERELEASE=true
+          echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
+          echo "RELEASE_NAME=$RELEASE_NAME" >> $GITHUB_ENV
+          echo "PRERELEASE=$PRERELEASE" >> $GITHUB_ENV
+          echo "OUTPUTDIR=$GITHUB_WORKSPACE/.github/workflows/out" >> $GITHUB_ENV
+          echo "DLDIR=$GITHUB_WORKSPACE/.github/workflows/dl" >> $GITHUB_ENV
+      - name: Checkout
+        uses: actions/checkout@v2.3.4
+      - name: Fetch OpenIPC release
+        run: |
+          mkdir -p "$DLDIR" ; cd "$_"
+          FW="https://github.com/OpenIPC/firmware/releases/download/latest"
+          wget -q "$FW/openipc.t31-nor-lite-split.tgz"
+          wget -q "$FW/u-boot-t31n-nor.bin"
+          tar xzf openipc.t31-nor-lite-split.tgz firmware.bin.t31 firmware.bin.t31.md5sum
+          md5sum -c firmware.bin.t31.md5sum
+
+      - name: Create firmwares
+        run: |
+          mkdir -p $OUTPUTDIR; cd "$_"
+          export RUN="$GITHUB_WORKSPACE/.github/workflows/_jabsco2oipc.py"
+
+          # --parts are the stock mtd partitions (boot, env, kernel, rootfs,
+          # ipcfs, miscfs): the package is written partition by partition.
+          # The whole flash is replaced, stock U-Boot included.
+
+          # jco-h42-hb: Ingenic T31N, 8 MB NOR
+          $RUN --uboot "${DLDIR}/u-boot-t31n-nor.bin" \
+               --firmware "${DLDIR}/firmware.bin.t31" \
+               --parts 256k,32k,1280k,992k,4928k,704k \
+               -o JCO-H42-HB_T31N-openipc.tgz
+
+      - name: Upload binaries to release
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: ${{ env.OUTPUTDIR }}/*
+          file_glob: true
+          tag: ${{ env.TAG_NAME }}
+          release_name: ${{ env.RELEASE_NAME }}
+          body: |
+            Transition firmware for Jabsco cameras
+
+            Instructions: https://github.com/OpenIPC/coupler#jabsco
+          prerelease: ${{ env.PRERELEASE }}
+          overwrite: true
