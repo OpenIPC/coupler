@@ -111,6 +111,14 @@ case $SOC in
   *"gm8136"*)
     ENV=ENV_gm8136
     ;;
+  *"nt98332"*)
+    ENV_A="0x50000"
+    ENV_E="0x60000"
+    KERNEL_A="0x60000"
+    KERNEL_E="0x360000"
+    ENVSIZE="0x10000"
+    ENV=ENV_nt98332
+    ;;
   *"nt9832"*)
     # XM NA51068 DVR/NVR, 16 MiB NOR: loader 0x0, the board's device tree
     # 0x10000 (copy 0x30000), U-Boot 2016.07 0x50000, its env 0xA0000
@@ -830,6 +838,49 @@ EOF
 # CRC for the vendor U-Boot's 0x10000 env, so it boots without a saveenv.
 # bootargs is built on every boot by 'run setargs' from osmem, which OpenIPC
 # changes with fw_setenv, as on hi3520dv200.
+
+ENV_nt98332=$(cat <<-EOF
+arch=arm
+baudrate=115200
+board=nvt-na51103-a64
+board_name=nvt-na51103-a64
+bootdelay=1
+cpu=armv8
+ethaddr=00:00:23:34:45:66
+eth1addr=00:00:23:34:45:77
+gatewayip=192.168.1.1
+hostname=oaalnx
+ipaddr=192.168.1.10
+netmask=255.255.255.0
+serverip=192.168.1.254
+xmuart=0
+ld=mw.b 0x02000000 ff 100000;tftpboot 0x02000000 loader.bin.img;flwrite
+da=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 u-boot.bin.img;sf probe 0;flwrite
+de=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 u-boot.env.img;sf probe 0;flwrite
+dl=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 logo-x.squashfs.img;sf probe 0;flwrite
+dr=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 romfs-x.squashfs.img;sf probe 0;flwrite
+du=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 user-x.squashfs.img;sf probe 0;flwrite
+dc=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 custom-x.squashfs.img;sf probe 0;flwrite
+dd=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 mtd-x.jffs2.img;sf probe 0;flwrite
+up=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 update.img;sf probe 0;flwrite
+ua=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 upall_verify.img;sf probe 0;flwrite
+uk=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 uImage.\${soc} && sf probe 0;sf erase ${KERNEL_A} $(printf 0x%x $(( KERNEL_E - KERNEL_A ))); sf write 0x02000000 ${KERNEL_A} \${filesize}
+ur=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} $(printf 0x%x $(( ROOTFS_E - ROOTFS_A ))); sf write 0x02000000 ${ROOTFS_A} \${filesize}
+commonargs=earlycon console=ttyS0,115200 panic=20 root=/dev/mtdblock4 rootfstype=squashfs init=/init mtdparts=spi_nor.0:128k(loader),192k(boot),64k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data) nprofile_irq_duration=on
+setargs=setenv bootargs mem=\${osmem} \${commonargs}
+bootcmd=run setargs; sf probe 0; sf read 0x1c700000 ${KERNEL_A} $(printf 0x%x $(( KERNEL_E - KERNEL_A ))); nvt_boot
+osmem=${OSMEM}
+totalmem=${TOTALMEM}
+soc=${SOC}
+${SENSOR}
+${WLANDEV}
+hardware=${HARDWARE}
+devid=${DEVID}
+manufacturer=Xiongmai
+vendor=novatek
+
+EOF
+)
 
 ENV_nt9832x=$(cat <<-EOF
 arch=arm
