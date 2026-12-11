@@ -3,6 +3,8 @@ name: Jabsco to OpenIPC
 on:
   workflow_dispatch:
 
+# One run at a time: a run pushes the release's list to openipc.org after its
+# upload, and an overlapping run could push an older list last.
 concurrency:
   group: jabsco-release
   cancel-in-progress: false
@@ -12,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
     steps:
       - name: setenv
         run: |
@@ -49,6 +52,9 @@ jobs:
                --parts 256k,32k,1280k,992k,4928k,704k \
                -o JCO-H42-HB_T31N-openipc.tgz
 
+          # asset, SoC, and the board openipc.org files it under (maker jco)
+          printf 'JCO-H42-HB_T31N-openipc.tgz\tt31n\tH42-HB\n' >> "$GITHUB_WORKSPACE/coupler-manifest.tsv"
+
       - name: Upload binaries to release
         uses: svenstaro/upload-release-action@v2
         with:
@@ -63,3 +69,9 @@ jobs:
             Instructions: https://github.com/OpenIPC/coupler#jabsco
           prerelease: ${{ env.PRERELEASE }}
           overwrite: true
+      - name: Tell openipc.org
+        # Its board catalogue offers each image on the board it is for and
+        # marks that board as supported by OpenIPC (_push_openipc_org.py).
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/workflows/_push_openipc_org.py "$TAG_NAME" coupler-manifest.tsv --source coupler-jabsco
