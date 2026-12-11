@@ -201,6 +201,7 @@ elif [ -f ${PACKAGE}-split.tgz ]; then
   # checks the uImage against that, and so does this.
   [ $((KERNEL_BLOCKS * 0x10000)) -le $(($KERNEL_E - $KERNEL_A)) ] || { echo "Filesize exceeds boundaries"; exit 1; }
   ROOTFS_A=$(printf "0x%x" $(($KERNEL_A + KERNEL_BLOCKS * 0x10000)))
+  KERNEL_READ=$(($KERNEL_E - $KERNEL_A))
   KERNEL_E=${ROOTFS_A}
   ROOTFS_E=$(printf "0x%x" $(( ($KERNEL_A + FIRMWARE_SIZE + 0xFFFF) / 0x10000 * 0x10000 )))
   # The firmware build leaves at least 256 KiB of rootfs_data; so does this.
@@ -868,7 +869,7 @@ uk=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 uImage.\${soc} && sf probe 0
 ur=mw.b 0x02000000 ff 0x1000000;tftpboot 0x02000000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} $(printf 0x%x $(( ROOTFS_E - ROOTFS_A ))); sf write 0x02000000 ${ROOTFS_A} \${filesize}
 commonargs=earlycon console=ttyS0,115200 panic=20 root=/dev/mtdblock4 rootfstype=squashfs init=/init mtdparts=spi_nor.0:128k(loader),192k(boot),64k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data) nprofile_irq_duration=on
 setargs=setenv bootargs mem=\${osmem} \${commonargs}
-bootcmd=run setargs; sf probe 0; sf read 0x1c700000 ${KERNEL_A} $(printf 0x%x $(( KERNEL_E - KERNEL_A ))); nvt_boot
+bootcmd=run setargs; sf probe 0; sf read 0x1c700000 ${KERNEL_A} $(printf 0x%x ${KERNEL_READ:-$(( KERNEL_E - KERNEL_A ))}); nvt_boot
 osmem=${OSMEM}
 totalmem=${TOTALMEM}
 soc=${SOC}
