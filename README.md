@@ -29,6 +29,7 @@ Releases contain automatically generated firmware files for transition from stoc
 * [Rostelecom/Uniview (VideoComfort)](#rostelecomuniview-videocomfort) → [Rostelecom/Uniview](https://github.com/OpenIPC/coupler/releases/tag/rostelecom)
 * [SMTSEC](#smtsec) → [SMTSEC](https://github.com/OpenIPC/coupler/releases/tag/smtsec)
 * [Jabsco](#jabsco) → [Jabsco](https://github.com/OpenIPC/coupler/releases/tag/jabsco)
+* [Reolink](#reolink) → [Reolink](https://github.com/OpenIPC/coupler/releases/tag/reolink)
 
 # XiongMai
 
@@ -350,6 +351,27 @@ your backup) and reboot.
 > Tested in QEMU on a stock jco-h42-hb image (install script run as the stock
 > app runs it, then a cold boot to the OpenIPC login). The web upload itself
 > has not been tried on a real camera yet.
+
+# Reolink
+
+Installed from the stock web UI. Packages are on the
+[Reolink release page](https://github.com/OpenIPC/coupler/releases/tag/reolink).
+
+| Hardware id | Sold as | Package |
+| --- | --- | --- |
+| DB_566128M5MP_P | Video Doorbell PoE | `DB_566128M5MP_P.openipc-coupler.pak` |
+
+## WARNING! A full manual flash backup is mandatory before flashing. Revert is not possible.
+
+## Install
+
+1. Upload the package for your hardware id on the stock firmware upgrade page.
+   Keep the file name.
+2. Wait a few minutes without cutting the power. The device reboots into OpenIPC.
+
+The stock settings are erased. The factory MAC address is kept.
+
+-----
 
 # Support
 
