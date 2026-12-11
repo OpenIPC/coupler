@@ -59,6 +59,7 @@ jobs:
             xm530v200 \
             xm510 \
             nt98321 \
+            nt98332-a64 \
             nt98562 \
             nt98566; do
             wget -q https://github.com/OpenIPC/firmware/releases/download/latest/openipc.$soc-nor-lite.tgz ||
@@ -199,6 +200,7 @@ jobs:
             # 0xA0000, kernel on the stock 0xB0000 romfs slot; osmem is the
             # vendor env's, the board has 512 MiB.
             SOC="nt98321" OSMEM="0x8200000" TOTALMEM="512M" HARDWARE="AHB8008R-LME-NVT" DEVID="00000228" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
+            SOC="nt98332-a64" OSMEM="0x15e00000" TOTALMEM="1024M" HARDWARE="NBD80N36RA-KL-V3" DEVID="C638025B" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
 
             SOC="nt98562" SENSOR="sc401ai" TOTALMEM="64M" HARDWARE="IPC_NT98562_80N40_S38" DEVID="000629G3" FLASH_SIZE="0x800000" $RUN
             SOC="nt98566" SENSOR="sc501ai" TOTALMEM="128M" HARDWARE="IPC_NT98566_80N50_S38" DEVID="000639H4" FLASH_SIZE="0x800000" $RUN

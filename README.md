@@ -131,6 +131,10 @@ Many firmwares in the list below are compatible with multiple different image se
 **WARNING!** Provides linux rootfs ! Manual Rollback only !
 * [00000228](https://github.com/OpenIPC/coupler/releases/download/xiongmai/00000228_OpenIPC_AHB8008R-LME-NVT.bin)
 
+### NT98332
+**WARNING!** Provides linux rootfs ! Manual Rollback only !
+* [C638025B](https://github.com/OpenIPC/coupler/releases/download/xiongmai/C638025B_OpenIPC_NBD80N36RA-KL-V3.bin)
+
 ## Flashing
 Use vendor-specific software (e.g. XiongMai DeviceManager), [IPCam_DMS](https://team.openipc.org/ipcam_dms/IPCam_DMS_20201121_EN.zip), or the camera's built-in web server (n.b. not all vendor firmwares support browser based updates) to install the OpenIPC coupler firmware binary.
 
