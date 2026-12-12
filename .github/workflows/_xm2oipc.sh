@@ -9,6 +9,9 @@ case $SOC in
   *"xm530"*)
     ENV=ENV_xm530
     ;;
+  *"xm232"*)
+    ENV=ENV_xm530
+    ;;
   *"xm510"*)
     ENV=ENV_xm510
     ;;
@@ -36,6 +39,11 @@ case $SOC in
     ENVSIZE="0x40000"
     ENV=ENV_hi3516dv100
     ;;
+  *"hi3516ev100"*)
+    ENV_A="0x20000"
+    ENV_E="0x30000"
+    ENV=ENV_hi3516cv300
+    ;;
   *"hi3516ev"*)
     ENV=ENV_hi3516ev200
     ;;
@@ -48,11 +56,6 @@ case $SOC in
     ENV=ENV_hi3518ev200
     ;;
   *"hi3516cv300"*)
-    ENV_A="0x20000"
-    ENV_E="0x30000"
-    ENV=ENV_hi3516cv300
-    ;;
-  *"hi3516ev100"*)
     ENV_A="0x20000"
     ENV_E="0x30000"
     ENV=ENV_hi3516cv300
@@ -100,6 +103,9 @@ case $SOC in
     ENV=ENV_hi3520dv300
     ;;
   *"gk7205v"* | *"gk7201v"* | *"gk7206"*)
+    ENV=ENV_gk7205v200
+    ;;
+  *"gk7202v"*)
     ENV=ENV_gk7205v200
     ;;
   *"gk7605v"*)
