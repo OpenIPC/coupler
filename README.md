@@ -21,7 +21,7 @@ Every package is built by a GitHub workflow from the latest OpenIPC images and p
 | [CamHi / HiChip / Xin](#anjoy-huishi-camhi) | [camhi](https://github.com/OpenIPC/coupler/releases/tag/camhi) | vendor updater | backup + UART |
 | [Zenointel](#zenointel) | [zenointel](https://github.com/OpenIPC/coupler/releases/tag/zenointel) | DHIP (`python-dhip`) | backup + UART, U-Boot kept |
 | [Rostelecom / Uniview](#rostelecom--uniview-videocomfort) | [rostelecom](https://github.com/OpenIPC/coupler/releases/tag/rostelecom) | SD card | backup + UART |
-| [SMTSEC](#smtsec) | not built yet | vendor network upgrade | backup + programmer |
+| [SMTSEC](#smtsec) | [smtsec](https://github.com/OpenIPC/coupler/releases/tag/smtsec) | vendor network upgrade | backup + programmer |
 | [Jabsco](#jabsco) | [jabsco](https://github.com/OpenIPC/coupler/releases/tag/jabsco) | web page | backup + programmer or UART |
 
 ## XiongMai
@@ -166,7 +166,7 @@ For VideoComfort cameras such as the **Rostelecom IPC8232SWC-WE** (Uniview C1L-2
 
 ## SMTSEC
 
-**SIP-K662C6S** (Hi3516CV610 + IMX662, 16 MB NOR). The package goes in through the stock firmware's network upgrade; the workflow is ready, but no release has been built yet.
+**SIP-K662C6S** (Hi3516CV610 + IMX662, 16 MB NOR). The [package](https://github.com/OpenIPC/coupler/releases/tag/smtsec) goes in through the stock firmware's network upgrade.
 
 > [!CAUTION]
 > Make a full flash backup first: there is no way back without it.
