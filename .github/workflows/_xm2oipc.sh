@@ -6,7 +6,7 @@
 #####
 
 case $SOC in
-  *"xm530"*)
+  xm53*)
     ENV=ENV_xm530
     ;;
   *"xm232"*)
@@ -182,7 +182,7 @@ IFS=" "
 mkdir -p ${WORKDIR}
 mkdir -p ${OUTPUTDIR}
 
-PACKAGE=openipc.${SOC}-nor-${RELEASE:-lite}
+PACKAGE=${PACKAGE:-openipc.${SOC}-nor-${RELEASE:-lite}}
 if [ -f ${PACKAGE}.tgz ]; then
   tar -xvz -f ${PACKAGE}.tgz -C ${WORKDIR}/ --exclude "*.md5sum" || exit 1
 
