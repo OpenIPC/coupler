@@ -21,7 +21,7 @@ jobs:
           mkdir -p "$DLDIR" ; cd "$_"
           # K662C6S is Hi3516CV610 + 128 MB DDR3, 16 MB NOR. IMX662 driver and
           # profile are ultimate-only, so fetch the 16 MB ultimate image.
-          wget -q --content-disposition "https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-ddr3-128m/download_full_image?flash_size=16&flash_type=nor&fw_release=ultimate"
+          wget -q -O openipc-hi3516cv610-nor-ultimate-16mb.bin "https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-20s/download_full_image?flash_size=16&flash_type=nor&fw_release=ultimate"
       - name: Create firmwares
         run: |
           mkdir -p "$OUTPUTDIR"; cd "$_"
@@ -35,7 +35,7 @@ jobs:
           python3 "$RUN" --dev-type 21 --sdk-type 10 --platform-type 49 \
             --mtd0-size 320k --mtd1-size 3m --mtd2-size 4m \
             --mtd3-size 8384k --mtd4-size 512k \
-            "${DLDIR}/openipc-hi3516cv610-ddr3-128m-nor-ultimate-16mb.bin" \
+            "${DLDIR}/openipc-hi3516cv610-nor-ultimate-16mb.bin" \
             SIP-K662C6S-openipc.bin
 
           # Siblings (K675C6S, K415C6S, K664G6): add a line once its device code
