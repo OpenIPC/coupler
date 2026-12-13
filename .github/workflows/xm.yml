@@ -69,6 +69,27 @@ jobs:
               echo "openipc.$soc-nor-lite.tgz is not published"
             wget -q https://github.com/OpenIPC/firmware/releases/download/latest/openipc.$soc-nor-lite-split.tgz || true
           done
+          for board in \
+            xm530v200_lite_xm-x2-wq-bl \
+            xm530v200_lite_xm-x2-wq2 \
+            xm530v200_lite_xm-x4-weq \
+            xm530v200_lite_xm-x2s-wr-bl \
+            xm530v200_lite_xm-x6c-weq \
+            xm530v200_lite_xm-x6-weq \
+            xm530v200_lite_xm-ipg-x6-weq2 \
+            xm530v200_lite_xm-85x40 \
+            xm530v200_lite_xm-x4-wq2 \
+            xm530v200_lite_xm-x2-wq \
+            xm530v200_lite_xm-x2-wq-m \
+            xm530v200_lite_xm-x2-wr \
+            xm530v200_lite_xm-x3-wr-bl \
+            xm530v200_lite_xm-k80xv40 \
+            xm533_lite_xm-x3-wq-b \
+            xm533_lite_xm-ipg-x2c-wr \
+            xm535d1_lite_xm-x6e-weq \
+            ; do
+            wget -q -O $board.tgz https://github.com/OpenIPC/builder/releases/download/latest/$board-nor.tgz || rm -f $board.tgz
+          done
           wget -q -O openipc.gk7205v200-nor-fpv-split.tgz https://github.com/OpenIPC/builder/releases/download/latest/gk7205v200_fpv_8812eu-nor-split.tgz
       - name: Create firmwares
         run: |
@@ -223,8 +244,6 @@ jobs:
             SOC="xm530" OSMEM="63M" TOTALMEM="128M" HARDWARE="XM530_R80X50-PQ_8M" DEVID="00030737" FLASH_SIZE="0x800000" COMPAT="3" $RUN
             SOC="xm530" OSMEM="80M" TOTALMEM="128M" HARDWARE="XM530_50X20-HTH_8M" DEVID="00030677" FLASH_SIZE="0x800000" COMPAT="3" $RUN
 
-            SOC="xm530v200" OSMEM="63M" TOTALMEM="128M" HARDWARE="XM530V200_X6C-WEQ_8M" DEVID="000807DD" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="atbm603x-xm530v200-x6c-weq" $RUN
-
             SOC="xm232" OSMEM="33M" TOTALMEM="64M" HARDWARE="XM232_X6S-WEQ-H_8M" DEVID="000A19WS" FLASH_SIZE="0x800000" COMPAT="3" $RUN
 
             SOC="xm510" TOTALMEM="32M" HARDWARE="50X10_32M" DEVID="00023650" FLASH_SIZE="0x800000" COMPAT="2" $RUN
@@ -246,6 +265,24 @@ jobs:
             SOC="nt98566" OSMEM="40M" TOTALMEM="128M" HARDWARE="IPC_NT98566_N8-PFCD" DEVID="000749L6" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
             SOC="nt98566" OSMEM="40M" TOTALMEM="128M" HARDWARE="IPC_NT98566_N8F" DEVID="000749N8" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
             SOC="nt98566" SENSOR="imx415" OSMEM="45M" TOTALMEM="128M" HARDWARE="IPC_NT98566_N8S" DEVID="000749O7" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
+
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x2-wq-bl" OSMEM="32M" TOTALMEM="64M" HARDWARE="XM530V200_X2-WQ-BL_8M" DEVID="000807D5" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="ssv6x5x-xm530v200-x2-wq-bl" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x2-wq2" OSMEM="63M" TOTALMEM="128M" HARDWARE="XM530V200_X2-WQ2_8M" DEVID="000807AB" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="atbm603x-xm530v200-x2-wq2" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x4-weq" OSMEM="63M" TOTALMEM="128M" HARDWARE="XM530V200_X4-WEQ_8M" DEVID="000807C1" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="ssv6020-xm530v200-x4-weq" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x2s-wr-bl" OSMEM="32M" TOTALMEM="64M" HARDWARE="XM530V200_X2S-WR-BL_8M" DEVID="000807DB" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="ssv6020-xm530v200-x2s-wr-bl" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x6c-weq" OSMEM="63M" TOTALMEM="128M" HARDWARE="XM530V200_X6C-WEQ_8M" DEVID="000807DD" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="atbm603x-xm530v200-x6c-weq" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x6-weq" OSMEM="63M" TOTALMEM="128M" HARDWARE="XM530V200_X6-WEQ_8M" DEVID="000807D8" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="ssv6020-xm530v200-x6-weq" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-ipg-x6-weq2" OSMEM="63M" TOTALMEM="128M" HARDWARE="XM530V200_IPG-X6-WEQ2_8M" DEVID="000807CA" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="ssv6020-xm530v200-ipg-x6-weq2" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-85x40" OSMEM="32M" TOTALMEM="64M" HARDWARE="XM530V200_85X40_8M" DEVID="00080760" FLASH_SIZE="0x800000" COMPAT="3" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x4-wq2" OSMEM="63M" TOTALMEM="128M" HARDWARE="XM530V200_X4-WQ2_8M" DEVID="000806cc" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="atbm603x-xm530v200-x2-wq2" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x2-wq" OSMEM="32M" TOTALMEM="64M" HARDWARE="XM530V200_X2-WQ_8M" DEVID="000807B1" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="atbm603x-xm-v200-pad163" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x2-wq-m" OSMEM="32M" TOTALMEM="64M" HARDWARE="XM530V200_X2-WQ-M_8M" DEVID="000807B5" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="atbm603x-xm-v200-pad163" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x2-wr" OSMEM="32M" TOTALMEM="64M" HARDWARE="XM530V200_X2-WR_8M" DEVID="000809O2" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="atbm603x-xm-v200-pad163" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x3-wr-bl" OSMEM="32M" TOTALMEM="64M" HARDWARE="XM530V200_X3-WR-BL_8M" DEVID="000807DE" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="ssv6020-xm530v200-x3-wr-bl" $RUN
+            SOC="xm530v200" PACKAGE="xm530v200_lite_xm-k80xv40" OSMEM="64M" TOTALMEM="128M" HARDWARE="XM530V200_K80XV40_16M" DEVID="00080801" FLASH_SIZE="0x1000000" COMPAT="3" WLANDEV="atbm603x-xm-v200-pad163" $RUN
+            SOC="xm533" PACKAGE="xm533_lite_xm-x3-wq-b" OSMEM="35M" TOTALMEM="64M" HARDWARE="XM533_X3-WQ-B_8M" DEVID="000847FB" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="ssv6020-xm533-x3-wq-b" $RUN
+            SOC="xm533" PACKAGE="xm533_lite_xm-ipg-x2c-wr" OSMEM="35M" TOTALMEM="64M" HARDWARE="XM533_IPG-X2C-WR_8M" DEVID="000847E1" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="ssv6155-xm533-ipg-x2c-wr" $RUN
+            SOC="xm535d1" PACKAGE="xm535d1_lite_xm-x6e-weq" OSMEM="35M" TOTALMEM="64M" HARDWARE="XM535_X6E-WEQ_8M" DEVID="000A07F3" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="atbm603x-xm535d1-x6e-weq" $RUN
 
         continue-on-error: true
       - name: Upload binaries to release
