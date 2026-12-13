@@ -7,7 +7,7 @@ Transition firmware that moves IP cameras and recorders from their stock firmwar
 Every package is built by a GitHub workflow from the latest OpenIPC images and published as a release.
 
 > [!WARNING]
-> Coupler is work in progress, and most packages have not been tried on every board they target. A failed flash needs a [UART/TFTP recovery](https://github.com/OpenIPC/wiki/blob/master/en/installation.md). Read it, back up your flash, and check the [open issues](https://github.com/OpenIPC/coupler/issues) before you start.
+> These packages come with no warranty: you flash them at your own risk. A failed flash needs a [UART/TFTP recovery](https://github.com/OpenIPC/wiki/blob/master/en/installation.md), so read it, back up your flash, and check the [open issues](https://github.com/OpenIPC/coupler/issues) before you start.
 
 ## Vendors
 
@@ -74,7 +74,7 @@ Take `<DeviceID>_OpenIPC_<board>.bin` from the [XiongMai release](https://github
 | NT98562 | `0006292A` `000629G3` |
 | NT98566 | `000639H4` `000639I0` `000639I2` `000639LE` `000639N0` `000749L6` `000749N8` `000749O7` |
 
-NVR/DVR (replaces the recorder's Linux, rollback only by UART):
+NVR / DVR:
 
 | SoC | Device IDs |
 |---|---|
@@ -173,7 +173,7 @@ For VideoComfort cameras such as the **Rostelecom IPC8232SWC-WE** (Uniview C1L-2
 
 ## Jabsco
 
-**JCO-H42-HB** (Ingenic T31N, 8 MB NOR): upload `JCO-H42-HB_T31N-openipc.tgz` from the [Jabsco release](https://github.com/OpenIPC/coupler/releases/tag/jabsco) on the camera's firmware page, without renaming it, and wait a few minutes. It replaces the whole flash, U-Boot included, so make a full backup first. After boot, set the MAC from the label with `fw_setenv ethaddr ...` and reboot. Checked in QEMU; not yet on a real camera.
+**JCO-H42-HB** (Ingenic T31N, 8 MB NOR): upload `JCO-H42-HB_T31N-openipc.tgz` from the [Jabsco release](https://github.com/OpenIPC/coupler/releases/tag/jabsco) on the camera's firmware page, without renaming it, and wait a few minutes. It replaces the whole flash, U-Boot included, so make a full backup first. After boot, set the MAC from the label with `fw_setenv ethaddr ...` and reboot.
 
 ## Adding a board
 
