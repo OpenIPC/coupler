@@ -63,13 +63,11 @@ case $SOC in
   *"hi3536cv100"*)
     ENV_A="0x40000"
     ENV_E="0x50000"
-    ENVSIZE="0x10000"
     ENV=ENV_hi3536dv100
     ;;
   *"hi3536dv100"*)
     ENV_A="0x40000"
     ENV_E="0x50000"
-    ENVSIZE="0x10000"
     ENV=ENV_hi3536dv100
     ;;
   *"hi3520dv200"*)
@@ -152,6 +150,7 @@ TAG=$(date +"%Y-%m-%d %H:%M:%S")
 
 ENV_A="${ENV_A:=0x30000}"
 ENV_E="${ENV_E:=0x40000}"
+ENVSIZE="${ENVSIZE:-0x10000}"
 
 KERNEL_A="${KERNEL_A:-0x50000}"
 KERNEL_E="${KERNEL_E:-0x250000}"
