@@ -102,6 +102,14 @@ case $SOC in
     ENVSIZE="0x10000"
     ENV=ENV_hi3520dv300
     ;;
+  xm8536d | xm8536e)
+    ENV_A="0x30000"
+    ENV_E="0x40000"
+    ENVSIZE="0x10000"
+    KERNEL_A="0x40000"
+    KERNEL_E="0x240000"
+    ENV=ENV_xm8536
+    ;;
   *"gk7205v"* | *"gk7201v"* | *"gk7206"*)
     ENV=ENV_gk7205v200
     ;;
@@ -943,6 +951,45 @@ EOF
 # fdt partition (fdt_high: used in place), with the first \${osmem} of DDR
 # and the rest for /hdal-memory/media. bootargs is built by 'run setargs'
 # on every boot from osmem, which OpenIPC changes with fw_setenv.
+
+ENV_xm8536=$(cat <<-EOF
+bootdelay=1
+baudrate=115200
+ethaddr=00:00:23:34:45:66
+ipaddr=192.168.1.10
+serverip=192.168.1.254
+netmask=255.255.255.0
+gatewayip=192.168.1.1
+da=mw.b 0x81000000 ff 800000;tftp 0x81000000 u-boot.bin.img;sf probe 0;flwrite
+de=mw.b 0x81000000 ff 800000;tftp 0x81000000 u-boot.env.img;sf probe 0;flwrite
+dr=mw.b 0x81000000 ff 800000;tftp 0x81000000 romfs-x.cramfs.img;sf probe 0;flwrite
+du=mw.b 0x81000000 ff 800000;tftp 0x81000000 user-x.cramfs.img;sf probe 0;flwrite
+dc=mw.b 0x81000000 ff 800000;tftp 0x81000000 custom-x.cramfs.img;sf probe 0;flwrite
+dl=mw.b 0x81000000 ff 800000;tftp 0x81000000 logo-x.cramfs.img;sf probe 0;flwrite
+dd=mw.b 0x81000000 ff 800000;tftp 0x81000000 mtd-x.jffs2.img;sf probe 0;flwrite
+up=mw.b 0x81000000 ff 800000;tftp 0x81000000 update.img;sf probe 0;flwrite
+ua=mw.b 0x81000000 ff 800000;tftp 0x81000000 upall_verify.img;sf probe 0;flwrite
+tk=mw.b 0x81000000 ff 800000;tftp 0x81000000 uImage; bootm 0x81000000
+uk=mw.b 0x81000000 ff 800000;tftp 0x81000000 uImage.\${soc} && sf probe 0;sf erase ${KERNEL_A} $(printf 0x%x $(( ROOTFS_A - KERNEL_A ))); sf write 0x81000000 ${KERNEL_A} \${filesize}
+ur=mw.b 0x81000000 ff 800000;tftp 0x81000000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} $(printf 0x%x $(( ROOTFS_E - ROOTFS_A ))); sf write 0x81000000 ${ROOTFS_A} \${filesize}
+commonargs=console=ttyAMA0,115200 panic=20 root=/dev/mtdblock3 rootfstype=squashfs init=/init mtdparts=xm_sfc:192k(boot),64k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data)
+setargs=setenv bootargs mem=\${osmem} \${commonargs}
+bootcmd=run setargs; sf probe 0; sf read 0x81000000 ${KERNEL_A} $(printf 0x%x ${KERNEL_READ:-$(( KERNEL_E - KERNEL_A ))}); bootm 0x81000000
+osmem=${OSMEM}
+totalmem=${TOTALMEM}
+soc=${SOC}
+${SENSOR}
+${WLANDEV}
+hardware=${HARDWARE}
+devid=${DEVID}
+manufacturer=Xiongmai
+stdin=serial
+stdout=serial
+stderr=serial
+verify=n
+
+EOF
+)
 
 echo -ne ${!ENV} | mkenvimage -s ${ENVSIZE:-0x10000} -o ${WORKDIR}/u-boot.env - &&
   mkimage -A arm -O linux -T kernel -n "uboot_env" -a ${ENV_A} -e ${ENV_E} -d ${WORKDIR}/u-boot.env ${WORKDIR}/u-boot.env.img
