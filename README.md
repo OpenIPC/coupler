@@ -23,6 +23,7 @@ Every package is built by a GitHub workflow from the latest OpenIPC images and p
 | [Rostelecom / Uniview](#rostelecom--uniview-videocomfort) | [rostelecom](https://github.com/OpenIPC/coupler/releases/tag/rostelecom) | SD card | backup + UART |
 | [SMTSEC](#smtsec) | [smtsec](https://github.com/OpenIPC/coupler/releases/tag/smtsec) | vendor network upgrade | backup + programmer |
 | [Jabsco](#jabsco) | [jabsco](https://github.com/OpenIPC/coupler/releases/tag/jabsco) | web page | backup + programmer or UART |
+| [Reolink](#reolink) | [reolink](https://github.com/OpenIPC/coupler/releases/tag/reolink) | web page | not possible, back up first |
 
 ## XiongMai
 
@@ -174,6 +175,17 @@ For VideoComfort cameras such as the **Rostelecom IPC8232SWC-WE** (Uniview C1L-2
 ## Jabsco
 
 **JCO-H42-HB** (Ingenic T31N, 8 MB NOR): upload `JCO-H42-HB_T31N-openipc.tgz` from the [Jabsco release](https://github.com/OpenIPC/coupler/releases/tag/jabsco) on the camera's firmware page, without renaming it, and wait a few minutes. It replaces the whole flash, U-Boot included, so make a full backup first. After boot, set the MAC from the label with `fw_setenv ethaddr ...` and reboot.
+
+## Reolink
+
+| Hardware id | Sold as | Package |
+|---|---|---|
+| DB_566128M5MP_P | Video Doorbell PoE | `DB_566128M5MP_P.openipc-coupler.pak` |
+
+Upload the package for your hardware id from the [Reolink release](https://github.com/OpenIPC/coupler/releases/tag/reolink) on the stock firmware upgrade page, without renaming it, and wait a few minutes without cutting the power. The stock settings are erased and the factory MAC address is kept.
+
+> [!CAUTION]
+> Make a full flash backup first: there is no way back without it.
 
 ## Adding a board
 
