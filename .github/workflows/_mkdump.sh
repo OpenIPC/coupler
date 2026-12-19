@@ -16,7 +16,7 @@ OUTPUTDIR="${OUTPUTDIR:-dumps}"
 OUTPUTFILE="${OUTPUT:-${OUTPUTDIR}/openipc.${SOC}-dump.bin}"
 
 FIRMWARE=${FIRMWARE:-dl/openipc.${SOC}*.tgz}
-UBOOT=${UBOOT:-${WORKDIR}/u-boot-${SOC}-universal.bin}
+UBOOT=${UBOOT:-u-boot-${SOC}-nor.bin}
 ###
 
 mkdir -p ${WORKDIR} > /dev/null 2>&1
