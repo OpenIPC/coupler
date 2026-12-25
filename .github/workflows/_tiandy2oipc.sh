@@ -5,6 +5,7 @@ HARDINFO=${HARDINFO:-300502}
 PRODUCTMODEL=${PRODUCTMODEL:-528527}
 SNS_TYPE=${SNS_TYPE:-70}
 SOC=${SOC:-ssc337}
+VERSION=${VERSION:-26}
 MTD0=${MTD0:-256}
 MTD1=${MTD1:-4480}
 MTD2=${MTD2:-3008}
@@ -95,7 +96,7 @@ dd if=/dev/zero bs=40 count=1 of=${WORKDIR}/header.bin status=none
 echo -n "Tiandy" | dd of=${WORKDIR}/header.bin bs=8 count=1 conv=notrunc status=none
 echo -n ${dumpsizele} | xxd -r -p | dd of=${WORKDIR}/header.bin bs=1 count=3 seek=8 conv=notrunc status=none
 echo -n -e "\x00\x00\x03\x00" | dd of=${WORKDIR}/header.bin bs=1 count=4 seek=12 conv=notrunc status=none
-echo -n -e "\xFF\xFF\x1A\x00\x00\x00\x01\x00" | dd of=${WORKDIR}/header.bin bs=1 count=8 seek=16 conv=notrunc status=none
+printf 'ffff%02x0000000100' ${VERSION} | xxd -r -p | dd of=${WORKDIR}/header.bin bs=1 count=8 seek=16 conv=notrunc status=none
 echo -n -e "\x52\x07\xC3\x41" | dd of=${WORKDIR}/header.bin bs=1 count=4 seek=24 conv=notrunc status=none
 echo -n ${dumpsizenohdrle} | xxd -r -p | dd of=${WORKDIR}/header.bin bs=1 count=4 seek=32 conv=notrunc status=none
 
