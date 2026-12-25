@@ -43,6 +43,7 @@ jobs:
           wget -q --content-disposition "https://openipc.org/cameras/vendors/sigmastar/socs/ssc378de/download_full_image?flash_size=8&flash_type=nor&fw_release=lite&layout=8"
           wget -q --content-disposition "https://openipc.org/cameras/vendors/sigmastar/socs/ssc378de/download_full_image?flash_size=16&flash_type=nor&fw_release=ultimate&layout=16"
           wget -q --content-disposition "https://openipc.org/cameras/vendors/sigmastar/socs/ssc377d/download_full_image?flash_size=16&flash_type=nor&fw_release=lite&layout=16"
+          wget -q --content-disposition "https://openipc.org/cameras/vendors/sigmastar/socs/ssc377d/download_full_image?flash_size=16&flash_type=nor&fw_release=ultimate&layout=16"
           
 
       - name: Create firmwares
@@ -53,8 +54,12 @@ jobs:
           #$RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_378DE --rootfs-size 0xcd0000 --rootfs-version MCJ86_V0-A-H5_V3.2.5.6 ${DLDIR}/openipc-ssc378de-nor-lite-8mb.bin
           $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_378DE --rootfs-size 0xcd0000 --rootfs-version MCJ86_V0-A-H5_V3.2.5.6 ${DLDIR}/openipc-ssc378de-nor-ultimate-16mb.bin
           $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MTJ40D_V0-A_V3.3.1.1_TF ${DLDIR}/openipc-ssc377d-nor-lite-16mb.bin
+          $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MCL12E_V0-A-H5_V3.4.3.2 ${DLDIR}/openipc-ssc377d-nor-ultimate-16mb.bin
+          $RUN --uboot-size 0x30000 --kernel-size 0x200000 --kernel-version MSTAR_I6C_LINUX_377D --rootfs-size 0xcd0000 --rootfs-version MCL12E_V90-AIOT-H5_V3.6.2.1 ${DLDIR}/openipc-ssc377d-nor-ultimate-16mb.bin
           # asset, SoC, and the board openipc.org files it under
           printf 'MCJ86_V0-A-H5_V3.2.5.6-openipc.bin\tssc378de\tMC-J86\n' >> "$GITHUB_WORKSPACE/coupler-manifest.tsv"
+          printf 'MCL12E_V0-A-H5_V3.4.3.2-openipc.bin\tssc377d\tMCL12E\n' >> "$GITHUB_WORKSPACE/coupler-manifest.tsv"
+          printf 'MCL12E_V90-AIOT-H5_V3.6.2.1-openipc.bin\tssc377d\tMCL12E-H\n' >> "$GITHUB_WORKSPACE/coupler-manifest.tsv"
 
           # ===================================================================
           # AUTOMATICALLY GENERATED CONTENT - DO NOT TRUST SIZES BLINDLY.
