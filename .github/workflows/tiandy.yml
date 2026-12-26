@@ -58,6 +58,7 @@ jobs:
           MODEL="TC-C32QN" PRODUCTMODEL="528531" HARDINFO="300502" SNS_TYPE="64" SOC="gk7205v210" UBOOT="u-boot-gk7205v200-nor.bin" FIRMWARE="gk7205v210_lite_tiandy-tc-c32qn-nor.tgz" $RUN
 
           MODEL="TC-C320N-V2" PRODUCTMODEL="528614" HARDINFO="103301" SNS_TYPE="70" SOC="ssc373" VERSION="35" MTD1="4224" MTD2="3264" UBOOT="u-boot-ssc373-nor.bin" FIRMWARE="openipc.ssc373-nor-lite-split.tgz" $RUN
+          MODEL="TC-C340N" PRODUCTMODEL="528616" HARDINFO="005301" SNS_TYPE="75" SOC="ssc373" VERSION="35" MTD1="1792" MTD2="13568" DUMPSIZE="0x1000000" UBOOT="u-boot-ssc373-nor.bin" FIRMWARE="openipc.ssc373-nor-lite-split.tgz" $RUN
 
           # asset, SoC, and the board openipc.org files it under: <MODEL>-<PRODUCTMODEL>-<SOC>.box
           for f in "$OUTPUTDIR"/*.box; do
