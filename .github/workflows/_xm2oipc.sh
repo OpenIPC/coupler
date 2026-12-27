@@ -116,6 +116,8 @@ case $SOC in
     ENVSIZE="0x10000"
     KERNEL_A="0x60000"
     KERNEL_E="0x260000"
+    ROOTFS_A="0x260000"
+    ROOTFS_E="0x760000"
     ENV=ENV_ax620e
     ;;
   *"gk7205v"* | *"gk7201v"* | *"gk7206"*)
