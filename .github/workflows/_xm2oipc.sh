@@ -120,6 +120,12 @@ case $SOC in
     ROOTFS_E="0x760000"
     ENV=ENV_ax620e
     ;;
+  ssr621q)
+    ENV_A="0x40000"
+    ENV_E="0x50000"
+    ENVSIZE="0x10000"
+    ENV=ENV_ssr621q
+    ;;
   *"gk7205v"* | *"gk7201v"* | *"gk7206"*)
     ENV=ENV_gk7205v200
     ;;
@@ -1001,6 +1007,45 @@ stderr=serial
 stdin=serial
 stdout=serial
 vendor=axera
+
+EOF
+)
+
+ENV_ssr621q=$(cat <<-EOF
+bootargs=console=ttyS0,115200 root=/dev/mtdblock4 rootfstype=squashfs init=/init LX_MEM=0xF400000 mma_heap=mma_heap_name0,miu=0,sz=0xA000000 cma=2M mma_memblock_remove=1 mtdparts=NOR_FLASH:64k(ipl),192k(boot),64k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data)
+bootcmd=setenv setargs setenv bootargs \${bootargs};run setargs;gpio output 25 1;sf probe 0;sf read 0x22000000 ${KERNEL_A} $(printf 0x%x ${KERNEL_READ:-$(( KERNEL_E - KERNEL_A ))});bootm 0x22000000
+bootdelay=0
+baudrate=115200
+ipaddr=192.168.1.10
+serverip=192.168.1.107
+gatewayip=192.168.1.1
+netmask=255.255.255.0
+hostname=XM_DVR
+da=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 u-boot.bin.img;sf probe 0;flwrite
+de=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 u-boot.env.img;sf probe 0;flwrite
+dl=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 logo-x.squashfs.img;sf probe 0;flwrite
+dr=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 romfs-x.squashfs.img;sf probe 0;flwrite
+du=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 user-x.squashfs.img;sf probe 0;flwrite
+dc=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 custom-x.squashfs.img;sf probe 0;flwrite
+dw=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 web-x.squashfs.img;sf probe 0;flwrite
+dd=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 mtd-x.jffs2.img;sf probe 0;flwrite
+up=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 update.img;sf probe 0;flwrite
+ua=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 upall_verify.img;sf probe 0;flwrite
+tk=tftpboot 0x22000000 uImage;setenv setargs setenv bootargs \${bootargs};run setargs;bootm 0x22000000
+di=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 ipl.bin.img;sf probe 0;flwrite
+ic=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 ipl_cust.bin.img;sf probe 0;flwrite
+dm=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 mxpt.bin.img;sf probe 0;flwrite
+uk=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 uImage.\${soc} && sf probe 0;sf erase ${KERNEL_A} $(printf 0x%x $(( KERNEL_E - KERNEL_A ))); sf write 0x22000000 ${KERNEL_A} \${filesize}
+ur=mw.b 0x22000000 ff 0x1000000;tftpboot 0x22000000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} $(printf 0x%x $(( ROOTFS_E - ROOTFS_A ))); sf write 0x22000000 ${ROOTFS_A} \${filesize}
+osmem=${OSMEM}
+totalmem=${TOTALMEM}
+soc=${SOC}
+${SENSOR}
+${WLANDEV}
+hardware=${HARDWARE}
+devid=${DEVID}
+manufacturer=Xiongmai
+vendor=sigmastar
 
 EOF
 )
