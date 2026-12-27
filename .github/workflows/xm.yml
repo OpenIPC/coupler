@@ -66,7 +66,8 @@ jobs:
             nt98321 \
             nt98332 \
             nt98562 \
-            nt98566; do
+            nt98566 \
+            ax620e; do
             wget -q https://github.com/OpenIPC/firmware/releases/download/latest/openipc.$soc-nor-lite.tgz ||
               echo "openipc.$soc-nor-lite.tgz is not published"
             wget -q https://github.com/OpenIPC/firmware/releases/download/latest/openipc.$soc-nor-lite-split.tgz || true
@@ -269,6 +270,8 @@ jobs:
             SOC="nt98566" OSMEM="40M" TOTALMEM="128M" HARDWARE="IPC_NT98566_N8-PFCD" DEVID="000749L6" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
             SOC="nt98566" OSMEM="40M" TOTALMEM="128M" HARDWARE="IPC_NT98566_N8F" DEVID="000749N8" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
             SOC="nt98566" SENSOR="imx415" OSMEM="45M" TOTALMEM="128M" HARDWARE="IPC_NT98566_N8S" DEVID="000749O7" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
+
+            SOC="ax620e" OSMEM="120M" TOTALMEM="256M" HARDWARE="IPC_AX620E_A6" DEVID="000979TU" FLASH_SIZE="0x1000000" COMPAT="1" $RUN
 
             SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x2-wq-bl" OSMEM="32M" TOTALMEM="64M" HARDWARE="XM530V200_X2-WQ-BL_8M" DEVID="000807D5" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="ssv6x5x-xm530v200-x2-wq-bl" $RUN
             SOC="xm530v200" PACKAGE="xm530v200_lite_xm-x2-wq2" OSMEM="63M" TOTALMEM="128M" HARDWARE="XM530V200_X2-WQ2_8M" DEVID="000807AB" FLASH_SIZE="0x800000" COMPAT="3" WLANDEV="atbm603x-xm530v200-x2-wq2" $RUN
