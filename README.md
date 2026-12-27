@@ -73,6 +73,7 @@ Take `<DeviceID>_OpenIPC_<board>.bin` from the [XiongMai release](https://github
 | GM8136 | `00017504` |
 | NT98562 | `0006292A` `000629G3` |
 | NT98566 | `000639H4` `000639I0` `000639I2` `000639LE` `000639N0` `000749L6` `000749N8` `000749O7` |
+| AX620E | `000979TU` |
 
 NVR / DVR:
 

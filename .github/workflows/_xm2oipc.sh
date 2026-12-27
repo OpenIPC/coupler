@@ -110,6 +110,16 @@ case $SOC in
     KERNEL_E="0x240000"
     ENV=ENV_xm8536
     ;;
+  ax620e)
+    ENV_A="0x50000"
+    ENV_E="0x60000"
+    ENVSIZE="0x10000"
+    KERNEL_A="0x60000"
+    KERNEL_E="0x260000"
+    ROOTFS_A="0x260000"
+    ROOTFS_E="0x760000"
+    ENV=ENV_ax620e
+    ;;
   *"gk7205v"* | *"gk7201v"* | *"gk7206"*)
     ENV=ENV_gk7205v200
     ;;
@@ -951,6 +961,49 @@ EOF
 # fdt partition (fdt_high: used in place), with the first \${osmem} of DDR
 # and the rest for /hdal-memory/media. bootargs is built by 'run setargs'
 # on every boot from osmem, which OpenIPC changes with fw_setenv.
+
+ENV_ax620e=$(cat <<-EOF
+baudrate=115200
+board=ax620q
+board_name=ax620q
+bootdelay=2
+ethprime=eth0
+fdt_high=0xffffffffffffffff
+initrd_high=0xffffffffffffffff
+gatewayip=192.168.1.254
+ipaddr=192.168.1.101
+netmask=255.255.255.0
+serverip=192.168.1.100
+soc=${SOC}
+dl=eth_init;mw.b 0x44200000 ff 100000;tftpboot 0x44200000 spl.bin.img;flwrite
+da=eth_init;mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 u-boot.bin.img;sf probe 0;flwrite
+de=eth_init;mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 u-boot.env.img;sf probe 0;flwrite
+dr=mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 romfs-x.squashfs.img;sf probe 0;flwrite
+du=mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 user-x.squashfs.img;sf probe 0;flwrite
+dc=mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 custom-x.squashfs.img;sf probe 0;flwrite
+dw=mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 web-x.squashfs.img;sf probe 0;flwrite
+dd=mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 mtd-x.jffs2.img;sf probe 0;flwrite
+up=mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 update.img;sf probe 0;flwrite
+ua=mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 update_all.img;sf probe 0;flwrite
+tk=tftpboot 0x44200000 uImage;setenv setargs setenv bootargs \${bootargs};run setargs;bootm 0x44200000
+uk=mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 uImage.\${soc} && sf probe 0;sf erase ${KERNEL_A} $(printf 0x%x $(( KERNEL_E - KERNEL_A ))); sf write 0x44200000 ${KERNEL_A} \${filesize}
+ur=mw.b 0x44200000 ff 0x1000000;tftpboot 0x44200000 rootfs.squashfs.\${soc} && sf probe 0;sf erase ${ROOTFS_A} $(printf 0x%x $(( ROOTFS_E - ROOTFS_A ))); sf write 0x44200000 ${ROOTFS_A} \${filesize}
+bootcmd=setenv setargs setenv bootargs \${bootargs};run setargs;sf probe 0;sf read 0x44200000 ${KERNEL_A} $(printf 0x%x ${KERNEL_READ:-$(( KERNEL_E - KERNEL_A ))});bootm 0x44200000
+bootargs=mem=\${osmem} console=ttyS0,115200n8 panic=20 root=/dev/mtdblock4 rootfstype=squashfs init=/init mtdparts=spi_nor.0:64k(spl),256k(boot),64k(env),$(( (ROOTFS_A - KERNEL_A) / 1024 ))k(kernel),$(( (ROOTFS_E - ROOTFS_A) / 1024 ))k(rootfs),-(rootfs_data)
+osmem=${OSMEM}
+totalmem=${TOTALMEM}
+${SENSOR}
+${WLANDEV}
+hardware=${HARDWARE}
+devid=${DEVID}
+manufacturer=Xiongmai
+stderr=serial
+stdin=serial
+stdout=serial
+vendor=axera
+
+EOF
+)
 
 ENV_xm8536=$(cat <<-EOF
 bootdelay=1
