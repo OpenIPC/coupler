@@ -89,7 +89,12 @@ jobs:
             xm533_lite_xm-ipg-x2c-wr \
             xm535d1_lite_xm-x6e-weq \
             ; do
-            wget -q -O $board.tgz https://github.com/OpenIPC/builder/releases/download/latest/$board-nor.tgz || rm -f $board.tgz
+            # Builder publishes these as -nor-split.tgz only (OpenIPC/builder#323).
+            # Its release still holds the -nor.tgz of the last build before
+            # that, which no build replaces any more: not a fallback.
+            wget -q https://github.com/OpenIPC/builder/releases/download/latest/$board-nor-split.tgz &&
+              mv $board-nor-split.tgz $board-split.tgz ||
+              echo "$board-nor-split.tgz is not published"
           done
           for soc in hi3536dv100 hi3520dv300 ssr621q; do
             wget -q https://github.com/OpenIPC/firmware/releases/download/latest/openipc.$soc-nor-ultimate-split.tgz
