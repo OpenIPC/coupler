@@ -114,17 +114,21 @@ The package may not carry the newest OpenIPC: upgrade from the web interface or 
 Connect the UART and run a TFTP recovery, or let [ExIPCam](https://team.openipc.org/exipcam/) do it. Stock images per board are in [XiongMai (original)](https://github.com/OpenIPC/coupler/releases/tag/xiongmai-original). Without UART, from OpenIPC:
 
 1. Run a TFTP server; put your board's `recovery.img` in its root, renamed to `update.img`.
-2. Run `ipctool` (needs internet; it fetches the latest build to `/tmp/ipctool`), and set your computer to the `serverip` from `/tmp/ipctool printenv`.
+2. Set your computer to the `serverip` from `fw_printenv serverip`.
 3. Make U-Boot load `update.img` on the next boot, then `reboot`:
 
    HiSilicon / Goke:
    ```sh
-   /tmp/ipctool setenv bootcmd "run up && re; setenv setargs setenv bootargs \${bootargs}; run setargs; sf probe 0; sf read 0x42000000 0x50000 0x200000; bootm 0x42000000"
+   fw_setenv bootcmd "run up && re; setenv setargs setenv bootargs \${bootargs}; run setargs; sf probe 0; sf read 0x42000000 0x50000 0x200000; bootm 0x42000000"
    ```
    XM530:
    ```sh
-   /tmp/ipctool setenv bootargs "mem=32M console=ttyAMA0,115200 root=/dev/mtdblock2 rootfstype=cramfs mtdparts=xm_sfc:256K(boot),1536K(kernel),1280K(romfs),4544K(user),256K(custom),320K(mtd)"
-   /tmp/ipctool setenv bootcmd "run up;sf probe 0;sf read 80007fc0 40000 180000;bootm 80007fc0"
+   fw_setenv bootargs "mem=32M console=ttyAMA0,115200 root=/dev/mtdblock2 rootfstype=cramfs mtdparts=xm_sfc:256K(boot),1536K(kernel),1280K(romfs),4544K(user),256K(custom),320K(mtd)"
+   fw_setenv bootcmd "run up;sf probe 0;sf read 80007fc0 40000 180000;bootm 80007fc0"
+   ```
+   Novatek:
+   ```sh
+   fw_setenv bootcmd "run up && re; setenv setargs setenv bootargs \${bootargs}; run setargs; sf probe 0; sf read 0x03100000 0x50000 0x200000; sf read 0x03500000 0x50000 0x200000; nvt_boot"
    ```
 
 ## Longse / Cantonk / Herospeed
