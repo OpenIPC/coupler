@@ -259,6 +259,19 @@ EOF
 )
 echo -e ${README} > ${WORKDIR}/Readme.txt
 
+# The blank rootfs_data image, burned last. Not on XM232: its stock keeps the
+# "mtd" partition (0x7b0000 up) on 4 KiB erase blocks, and its /usr/bin/upgrader
+# takes the sector size of the partition it compared last for the whole write
+# pass. An image that reaches "mtd" makes it read 64 KiB blocks into a 4 KiB
+# buffer, and it hangs at 50% with nothing written until the camera restarts
+# (OpenIPC/firmware#3491). OpenIPC's /init formats the vendor's leftovers.
+DATA_IMG="mtd-x.jffs2.img"
+[ "${SOC}" = "xm232" ] && DATA_IMG=""
+BURN_DATA=${DATA_IMG:+", {
+      \"Command\":  \"Burn\",
+      \"FileName\": \"${DATA_IMG}\"
+  }"}
+
 # Generate InstallDesc
 JSON=$(cat <<-EOF
 {
@@ -271,10 +284,7 @@ JSON=$(cat <<-EOF
   }, {
       "Command":  "Burn",
       "FileName": "u-boot.env.img"
-  }, {
-      "Command":  "Burn",
-      "FileName": "mtd-x.jffs2.img"
-  }],
+  }${BURN_DATA}],
   "SupportFlashType": [
     {
       "FlashID": "SkipCheck"
@@ -1099,7 +1109,7 @@ dd if=/dev/zero count=${ROOTFS_DATA} ibs=1 | tr "\000" "\377" > ${WORKDIR}/mtd-x
 # Generate firmware file
 mkimage -A arm -O linux -T kernel -n "kernel" -a ${KERNEL_A} -e ${KERNEL_E} -d ${WORKDIR}/uImage* ${WORKDIR}/uImage.img &&
 mkimage -A arm -O linux -T kernel -n "rootfs" -a ${ROOTFS_A} -e ${ROOTFS_E} -d ${WORKDIR}/rootfs* ${WORKDIR}/rootfs.img &&
-cd ${WORKDIR} && zip ${OUTPUTDIR}/${DEVID}_${RELEASE:-OpenIPC}_${HARDWARE}.bin u-boot.env.img rootfs.img uImage.img mtd-x.jffs2.img InstallDesc Readme.txt && cd .. &&
+cd ${WORKDIR} && zip ${OUTPUTDIR}/${DEVID}_${RELEASE:-OpenIPC}_${HARDWARE}.bin u-boot.env.img rootfs.img uImage.img ${DATA_IMG:+"${DATA_IMG}"} InstallDesc Readme.txt && cd .. &&
 # One line per image for openipc.org's push (_push_openipc_org.py): the chip it is for.
 if [ -n "${MANIFEST}" ]; then printf '%s\t%s\t%s\n' "${DEVID}_${RELEASE:-OpenIPC}_${HARDWARE}.bin" "${SOC}" "${DEVID}" >> "${MANIFEST}"; fi
 rm -rf ${WORKDIR}
